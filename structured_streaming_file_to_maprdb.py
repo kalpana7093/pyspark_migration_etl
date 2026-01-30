@@ -31,11 +31,11 @@ schema = StructType([
     StructField("created_at", StringType(), True)
 ])
 
-#File Source: json input data
+# File Source: json input data
 raw = spark.readStream.format("json").schema(schema).load(input_path)
 
-# Transformation
-transformed = (df#.orderBy("id")
+# Transformation - Fixed: changed 'df' to 'raw' to reference the correct DataFrame
+transformed = (raw  # Fixed: was 'df', now 'raw'
           .withColumn("id", expr("cast(id as string)"))
           .withColumnRenamed("id", "_id"))
 
@@ -48,7 +48,7 @@ raw = spark.readStream.format("socket").option("host", "localhost").option("port
           
 # Send the stream to MaprDB 
 def data_stream_writer_func(df, checkpoint_dir, table_path):
-  return (transformed
+  return (df  # Fixed: use the passed 'df' parameter instead of 'transformed'
 	        .writeStream
           .outputMode("append")
           .format("com.mapr.db.spark.streaming")
@@ -59,9 +59,9 @@ def data_stream_writer_func(df, checkpoint_dir, table_path):
           .option("bulkMode", True)
           .option("sampleSize", 1000))
 
-maprdb_df = data_stream_writer_func(raw, "/user/mapr/checkpoint", "/tables/tweets")
+# Fixed: pass 'transformed' instead of 'raw' since we want the transformed data
+maprdb_df = data_stream_writer_func(transformed, "/user/mapr/checkpoint", "/tables/tweets")
 
 maprdb_df.start()
 
 spark.streams.awaitAnyTermination()
-

@@ -1,6 +1,7 @@
-from pyspark import SparkContext, SparkConf
+from pyspark.sql import SparkSession
+from pyspark import SparkConf
 from pyspark.streaming import StreamingContext
-from pyspark.streaming.kafka import *;
+from pyspark.streaming.kafka import *
 from pyspark.storagelevel import StorageLevel
 import happybase
 
@@ -17,7 +18,13 @@ props.append(("spark.ui.enabled", "true"))
 
 config = config.setAll(props)
 
-sc = SparkContext(conf=config)
+# Upgraded to use SparkSession (Spark 3.5+ compatible)
+spark = SparkSession.builder \
+    .appName(appName) \
+    .config(conf=config) \
+    .getOrCreate()
+
+sc = spark.sparkContext
 ssc = StreamingContext(sc, 5)
 
 topics = ["t1"]

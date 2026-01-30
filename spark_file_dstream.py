@@ -1,4 +1,4 @@
-from pyspark import SparkContext
+from pyspark.sql import SparkSession
 from pyspark.streaming import StreamingContext
 from pyspark.storagelevel import StorageLevel
 
@@ -38,7 +38,12 @@ $ $SPARK_HOME/bin/spark-submit spark_file_dstream.py
 input_path = "file:///home/cloudera/input"
 batch_interval = 3
 
-sc = SparkContext()
+# Upgraded to use SparkSession (Spark 3.5+ compatible)
+spark = SparkSession.builder \
+    .appName("FileDStreamProcessing") \
+    .getOrCreate()
+
+sc = spark.sparkContext
 ssc = StreamingContext(sc, batch_interval)
 
 # The random number generator create number between 0 and 1. 
