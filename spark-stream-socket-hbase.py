@@ -1,4 +1,4 @@
-from pyspark import SparkContext
+from pyspark.sql import SparkSession
 from pyspark.streaming import StreamingContext
 import happybase
 from datetime import datetime
@@ -18,7 +18,13 @@ found in $SPARK_HOME/conf/log4j.properties. Copy this file from the template if 
 Create a table in HBase called "stocks" with a column family "info".
 
 """
-sc = SparkContext()
+
+# Upgraded to use SparkSession (Spark 3.5+ compatible)
+spark = SparkSession.builder \
+    .appName("StreamSocketToHBase") \
+    .getOrCreate()
+
+sc = spark.sparkContext
 ssc = StreamingContext(sc, 2)
 lines = ssc.socketTextStream("localhost", 9999)
 
